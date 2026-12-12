@@ -2,6 +2,8 @@
 
 Run by agent.py through MCP (stdio). To test it alone:  python stock_server.py
 """
+import re
+
 from fastmcp import FastMCP
 
 mcp = FastMCP("stock-server")
@@ -23,11 +25,17 @@ def check_stock(item: str) -> dict:
     Use a short product name like "rice" or "cooking oil"."""
     query = item.lower()
 
-    # TODO 4: loop over STOCK.items(). If a product name is inside `query`, return:
-    #   {"item": name, "size": ..., "in_stock": qty > 0, "quantity": ..., "price_rs": ...}
-    # If no product matches, return:
-    #   {"error": "item not found", "available_items": list(STOCK)}
-    return {"error": "TODO 4 not done yet"}
+    for name, info in STOCK.items():
+        # whole-word match, so "rice" does not match inside "price"
+        if re.search(rf"\b{re.escape(name)}\b", query):
+            return {
+                "item": name,
+                "size": info["size"],
+                "in_stock": info["qty"] > 0,
+                "quantity": info["qty"],
+                "price_rs": info["price"],
+            }
+    return {"error": "item not found", "available_items": list(STOCK)}
 
 
 if __name__ == "__main__":
